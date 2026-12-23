@@ -47,7 +47,8 @@ def clean(s):
 
 def urls_in(s): return re.findall(r"https?://[^\s\)\]]+", s)
 
-def md_links(s): return re.findall(r"\[([^\]]+)\]\((https?://[^)]+)\)", s)
+def md_links(s):  # a space is not valid in a URI (STIX url/external_references), so percent-encode it
+    return [(t, u.strip().replace(" ", "%20")) for t, u in re.findall(r"\[([^\]]+)\]\((https?://[^)]+)\)", s)]
 
 # Matches a MITRE ATLAS id (AML.T####[.###], Category B) or a MITRE ATT&CK id (T####[.###] / TA####,
 # Category A). ATLAS is tried first; the ATT&CK branch's lookbehind stops it re-matching the T#### that
@@ -282,6 +283,8 @@ def ioc_pattern_and_sco(ioc_type, value, platform):
         return f"[ipv4-addr:value = '{e}']", _sco("ipv4-addr", value=v), {}
     if t == "ipv6":
         return f"[ipv6-addr:value = '{e}']", _sco("ipv6-addr", value=v), {}
+    if t == "onion" and "://" not in v:     # a bare .onion host is a domain name, not a URL (STIX url needs a scheme)
+        return f"[domain-name:value = '{e}']", _sco("domain-name", value=v), {}
     if t in ("url", "onion"):
         return f"[url:value = '{e}']", _sco("url", value=v), {}
     if t == "email":
