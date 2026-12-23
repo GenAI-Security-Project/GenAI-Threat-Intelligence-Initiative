@@ -487,7 +487,10 @@ td.name{font-weight:600;white-space:nowrap}.aka,.ttp{color:var(--mut);font-size:
 a.src{color:var(--accent);text-decoration:none;font-size:12px;display:block}
 footer{padding:16px 20px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 footer a{color:var(--accent);text-decoration:none}
-</style></head><body>
+</style>
+<!-- Cloudflare Web Analytics: cookie-free page-view counts (no personal data, no consent banner needed) -->
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "45cf82dafbb643ccaa9b396b6c309d23"}'></script>
+</head><body>
 <header><h1>Threat Actors' Use of AI — OWASP GenAI Threat Intelligence Initiative</h1>
 <div class=sub>Confirmed real-world threat-actor use of AI/LLMs, mapped to TTPs. Source of truth: the
 <a href="TRACKER.md">tracker table</a> · <a href="Sources.md">Sources</a> ·
