@@ -42,7 +42,8 @@ explicitly attributes to the actor.
 | `domain`, `hostname` | `[domain-name:value = '…']` | domain-name |
 | `ipv4` | `[ipv4-addr:value = '…']` | ipv4-addr |
 | `ipv6` | `[ipv6-addr:value = '…']` | ipv6-addr |
-| `url`, `onion` | `[url:value = '…']` | url |
+| `url`, `onion` (with a scheme) | `[url:value = '…']` | url |
+| `onion` (bare host, no scheme) | `[domain-name:value = '…']` | domain-name |
 | `email` | `[email-addr:value = '…']` | email-addr |
 | `sha256` | `[file:hashes.'SHA-256' = '…']` | file |
 | `filename`, `filepath` | `[file:name = '…']` | file |

@@ -1,0 +1,64 @@
+name: Validate tracker + STIX bundle
+
+# Rebuilds the exports from TRACKER.md + iocs/*.csv (in the runner only, nothing is committed) and checks:
+#   - the STIX 2.1 bundle against the OASIS STIX 2.1 schemas (stix2-validator)
+#   - every MITRE ATLAS / ATT&CK technique id in TRACKER.md against pinned MITRE releases
+# Unknown ids and schema errors fail the check. Revoked ids and name drift are listed as warnings.
+# To move to a new MITRE release, change the version and its sha256 below together.
+on:
+  pull_request:
+    paths:
+      - 'TRACKER.md'
+      - 'iocs/**'
+      - 'tools/**'
+      - 'stix/**'
+      - '.claude/skills/update-ai-threat-tracker/crosswalk.md'
+      - '.github/workflows/validate.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'TRACKER.md'
+      - 'iocs/**'
+      - 'tools/**'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+env:
+  ATLAS_RELEASE: '2026.11'
+  ATLAS_SHA256: 'e35c866d6a8758643a81c0bb78b83516d96d60eb4f0a7044379ea9e4d500d3ce'
+  ATTACK_RELEASE: '20.1'
+  ATTACK_ENTERPRISE_SHA256: '539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5'
+  ATTACK_MOBILE_SHA256: '632e2ec40848394f9873a7a3485fc32f92b861a4e7271f7e88e0cb02f11bb6af'
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install validator dependencies
+        run: pip install -r tools/requirements-validate.txt
+      - name: Fetch pinned MITRE reference data
+        run: |
+          mkdir -p "$RUNNER_TEMP/ref" && cd "$RUNNER_TEMP/ref"
+          curl -fsSL -o atlas.yaml \
+            "https://raw.githubusercontent.com/mitre-atlas/atlas-data/v${ATLAS_RELEASE}/dist/v6/ATLAS-${ATLAS_RELEASE}.yaml"
+          curl -fsSL -o enterprise-attack.json \
+            "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v${ATTACK_RELEASE}/enterprise-attack/enterprise-attack-${ATTACK_RELEASE}.json"
+          curl -fsSL -o mobile-attack.json \
+            "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/v${ATTACK_RELEASE}/mobile-attack/mobile-attack-${ATTACK_RELEASE}.json"
+          printf '%s  %s\n' "$ATLAS_SHA256" atlas.yaml "$ATTACK_ENTERPRISE_SHA256" enterprise-attack.json \
+            "$ATTACK_MOBILE_SHA256" mobile-attack.json | sha256sum -c -
+      - name: Rebuild exports (not committed)
+        run: python tools/build_exports.py
+      - name: Validate
+        run: |
+          python tools/validate_exports.py \
+            --atlas "$RUNNER_TEMP/ref/atlas.yaml" \
+            --attack "$RUNNER_TEMP/ref/enterprise-attack.json" \
+            --attack "$RUNNER_TEMP/ref/mobile-attack.json" \
+            --also-scan .claude/skills/update-ai-threat-tracker/crosswalk.md
