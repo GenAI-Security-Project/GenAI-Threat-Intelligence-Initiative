@@ -1,0 +1,3 @@
+# Used only by tools/validate_exports.py (CI). build_exports.py stays stdlib-only.
+stix2-validator==3.3.2
+PyYAML==6.0.5
